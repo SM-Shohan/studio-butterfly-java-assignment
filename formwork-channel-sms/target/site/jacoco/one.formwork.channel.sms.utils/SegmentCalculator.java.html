@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"><html xmlns="http://www.w3.org/1999/xhtml" lang="en"><head><meta http-equiv="Content-Type" content="text/html;charset=UTF-8"/><link rel="stylesheet" href="../jacoco-resources/report.css" type="text/css"/><link rel="shortcut icon" href="../jacoco-resources/report.gif" type="image/gif"/><title>SegmentCalculator.java</title><link rel="stylesheet" href="../jacoco-resources/prettify.css" type="text/css"/><script type="text/javascript" src="../jacoco-resources/prettify.js"></script></head><body onload="window['PR_TAB_WIDTH']=4;prettyPrint()"><div class="breadcrumb" id="breadcrumb"><span class="info"><a href="../jacoco-sessions.html" class="el_session">Sessions</a></span><a href="../index.html" class="el_report">Formwork — SmsChannel</a> &gt; <a href="index.source.html" class="el_package">one.formwork.channel.sms.utils</a> &gt; <span class="el_source">SegmentCalculator.java</span></div><h1>SegmentCalculator.java</h1><pre class="source lang-java linenums">package one.formwork.channel.sms.utils;
+
+<span class="nc" id="L3">public class SegmentCalculator {</span>
+    private static final String GSM7_BASIC =
+            &quot;@£$¥èéùìòÇ\nØø\rÅåΔ_ΦΓΛΩΠΨΣΘΞ\u001bÆæßÉ&quot; +
+                    &quot; !\&quot;#¤%&amp;'()*+,-./0123456789:;&lt;=&gt;?&quot; +
+                    &quot;¡ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÑÜ§&quot; +
+                    &quot;¿abcdefghijklmnopqrstuvwxyzäöñüà&quot;;
+
+    private static final String GSM7_EXTENDED = &quot;^{}\\[~]|€&quot;;
+
+    static boolean isGsm7(String s) {
+<span class="fc bfc" id="L13" title="All 2 branches covered.">        for (char c : s.toCharArray()) {</span>
+<span class="pc bpc" id="L14" title="3 of 4 branches missed.">            if (GSM7_BASIC.indexOf(c) &lt; 0 &amp;&amp; GSM7_EXTENDED.indexOf(c) &lt; 0) return false;</span>
+        }
+<span class="fc" id="L16">        return true;</span>
+    }
+
+    static int weightedLength(String s) {
+<span class="fc" id="L20">        int len = 0;</span>
+<span class="fc bfc" id="L21" title="All 2 branches covered.">        for (char c : s.toCharArray()) {</span>
+<span class="pc bpc" id="L22" title="1 of 2 branches missed.">            len += GSM7_EXTENDED.indexOf(c) &gt;= 0 ? 2 : 1;</span>
+        }
+<span class="fc" id="L24">        return len;</span>
+    }
+
+    public static int calculateSegments(String body) {
+<span class="pc bpc" id="L28" title="2 of 4 branches missed.">        if (body == null || body.isEmpty()) return 1;</span>
+<span class="fc" id="L29">        boolean gsm7 = isGsm7(body);</span>
+<span class="pc bpc" id="L30" title="1 of 2 branches missed.">        int len = gsm7 ? weightedLength(body) : body.length();</span>
+<span class="pc bpc" id="L31" title="1 of 2 branches missed.">        int singleLimit = gsm7 ? 160 : 70;</span>
+<span class="pc bpc" id="L32" title="1 of 2 branches missed.">        if (len &lt;= singleLimit) return 1;</span>
+<span class="nc bnc" id="L33" title="All 2 branches missed.">        int perSegment = gsm7 ? 153 : 67;</span>
+<span class="nc" id="L34">        return (int) Math.ceil((double) len / perSegment);</span>
+    }
+}
+</pre><div class="footer"><span class="right">Created with <a href="http://www.jacoco.org/jacoco">JaCoCo</a> 0.8.12.202403310830</span></div></body></html>
