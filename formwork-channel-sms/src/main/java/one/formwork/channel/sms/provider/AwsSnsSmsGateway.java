@@ -120,7 +120,14 @@ public class AwsSnsSmsGateway implements SmsGateway {
     }
 
     private static String encode(String value) {
-        return URLEncoder.encode(value, StandardCharsets.UTF_8);
+        try {
+            return java.net.URLEncoder.encode(value, StandardCharsets.UTF_8)
+                    .replace("+", "%20")
+                    .replace("*", "%2A")
+                    .replace("%7E", "~");
+        } catch (Exception e) {
+            throw new IllegalStateException("Failed to encode value for SigV4", e);
+        }
     }
 
     private static String sha256Hex(String data) {
